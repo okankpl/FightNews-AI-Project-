@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-label="MMA Report Cover">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#111111"/>
+      <stop offset="0.52" stop-color="#273136"/>
+      <stop offset="1" stop-color="#b93d24"/>
+    </linearGradient>
+    <pattern id="mesh" width="54" height="54" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+      <path d="M0 0H54M0 0V54" fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="2"/>
+    </pattern>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#000000" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <rect width="1200" height="675" fill="url(#mesh)"/>
+  <path d="M600 92 960 254v222L600 638 240 476V254Z" fill="none" stroke="#fffdf9" stroke-opacity="0.2" stroke-width="18"/>
+  <path d="M600 150 875 274v178L600 576 325 452V274Z" fill="none" stroke="#fffdf9" stroke-opacity="0.38" stroke-width="7"/>
+  <g filter="url(#shadow)">
+    <text x="90" y="222" fill="#fffdf9" font-family="Arial, Helvetica, sans-serif" font-size="64" font-weight="700" letter-spacing="8">FIGHTNEWS</text>
+    <text x="88" y="385" fill="#fffdf9" font-family="Arial Black, Arial, Helvetica, sans-serif" font-size="154" font-weight="900">MMA</text>
+    <text x="98" y="472" fill="#d8c3aa" font-family="Arial, Helvetica, sans-serif" font-size="58" font-weight="700" letter-spacing="10">REPORT</text>
+  </g>
+  <rect x="92" y="520" width="360" height="12" fill="#b93d24"/>
+  <rect x="92" y="544" width="250" height="8" fill="#fffdf9" opacity="0.55"/>
+</svg>

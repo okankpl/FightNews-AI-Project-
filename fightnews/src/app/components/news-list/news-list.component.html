@@ -1,0 +1,218 @@
+<div class="news-container">
+  <header class="page-header">
+    <p class="eyebrow">FightNews</p>
+    <h1>Aktuelle Kampfsport-News</h1>
+    <p class="subtitle">News und Kampfkalender für UFC, Oktagon, Boxen und Glory.</p>
+  </header>
+
+  <!-- Suche filtert gleichzeitig News und komplette Fightcards. -->
+  <label class="search-panel">
+    <span>Suche nach Fighter, Event, Ort oder Gewichtsklasse</span>
+    <input
+      type="search"
+      name="fightSearch"
+      placeholder="z.B. Islam Makhachev, Canelo, Kerim Engizek..."
+      [(ngModel)]="searchTerm"
+      (ngModelChange)="applyFilter()">
+  </label>
+
+  <div class="search-summary" *ngIf="searchTerm.trim()">
+    <span>{{ filteredNews.length }} News</span>
+    <span>{{ fightCards.length }} vollständige Fightcards</span>
+  </div>
+
+  <!-- Reiter: Hier entscheidet der Nutzer zwischen News und Kampfkalender. -->
+  <nav class="view-tabs" aria-label="Ansicht wechseln">
+    <button
+      type="button"
+      [class.active]="activeTab === 'news'"
+      (click)="setTab('news')">
+      News
+    </button>
+    <button
+      type="button"
+      [class.active]="activeTab === 'fights'"
+      (click)="setTab('fights')">
+      Kämpfe
+    </button>
+  </nav>
+
+  <!-- Filter wirkt auf beide Reiter: News-Kategorie oder Kampf-Verband. -->
+  <div class="filter-buttons">
+    <button
+      *ngFor="let category of categories"
+      [class.active]="selectedCategory === category"
+      (click)="setCategory(category)"
+      class="filter-btn">
+      {{ category === 'all' ? 'Alle' : category }}
+    </button>
+  </div>
+
+  <!-- News-Reiter: zeigt die vorhandenen News-Karten. -->
+  <section *ngIf="activeTab === 'news'">
+    <div class="news-grid">
+      <app-news-item
+        *ngFor="let newsItem of filteredNews"
+        [news]="newsItem">
+      </app-news-item>
+    </div>
+
+    <div *ngIf="filteredNews.length === 0" class="no-news">
+      <p>Keine News für diese Kategorie gefunden.</p>
+    </div>
+  </section>
+
+  <!-- Kämpfe-Reiter: zeigt Events als aufklappbare Fightcards mit allen bestätigten Kämpfen.
+       Die Quelle wird immer angezeigt, damit Nutzer die Daten überprüfen können. -->
+  <section *ngIf="activeTab === 'fights'" class="fight-list">
+    <article class="fight-card" *ngFor="let card of fightCards">
+      <!-- Header-Button: klappt alle Kämpfe dieses Events auf/zu. -->
+      <button
+        type="button"
+        class="fight-card-toggle"
+        [class.is-open]="isFightCardExpanded(card.id)"
+        [attr.aria-expanded]="isFightCardExpanded(card.id)"
+        (click)="toggleFightCard(card.id)">
+        <!-- Association (UFC/Oktagon/Boxen/Glory) mit kleinem Icon. -->
+        <span class="association" [attr.data-association]="card.association">
+          <img [src]="getAssociationIconUrl(card.association)" alt="" aria-hidden="true">
+          {{ card.association }}
+        </span>
+
+        <!-- Event-Titel und Datum/Zeit/Ort. -->
+        <span class="fight-card-title">
+          <strong>{{ card.eventName }}</strong>
+          <small>{{ card.date | date:'dd.MM.yyyy' }} &middot; {{ card.time }} &middot; {{ card.location }}</small>
+        </span>
+
+        <!-- Anzahl der Kämpfe in dieser Card. -->
+        <span class="bout-count">{{ card.bouts.length }} Kämpfe</span>
+        <!-- Pfeil zeigt ob expandiert/zugeklappt. -->
+        <span class="card-chevron" aria-hidden="true">v</span>
+      </button>
+
+      <!-- Quellen-Info: wird immer angezeigt, damit Nutzer Daten überprüfen können. -->
+      <div class="fight-source compact">
+        <a [href]="card.sourceUrl" target="_blank" rel="noopener noreferrer">
+          Quelle: {{ card.sourceName }}
+        </a>
+        <span>Geprüft: {{ card.checkedAt }}</span>
+      </div>
+
+      <!-- Alle Kämpfe dieser Card: wird nur angezeigt wenn expandiert. -->
+      <div class="fight-card-details" *ngIf="isFightCardExpanded(card.id)">
+        <!-- Ein einzelner Kampf mit seinen Kämpfern. -->
+        <div class="fight-bout" *ngFor="let fight of card.bouts">
+          <!-- Status und Gewichtsklasse des Kampfes. -->
+          <div class="fight-meta">
+            <span>{{ fight.status }}</span>
+            <span>{{ fight.weightClass }}<ng-container *ngIf="fight.weightLimitKg"> &middot; bis {{ fight.weightLimitKg }} kg</ng-container></span>
+            <span *ngIf="getFightResultSummary(fight) as resultSummary" class="fight-result-summary">
+              {{ resultSummary }}
+            </span>
+          </div>
+
+          <!-- Zwei Kämpfer nebeneinander mit Initialen oder Bild (falls lizenziert). -->
+          <div class="fighter-matchup">
+            <!-- Kämpfer 1: Avatar/Initials + Name + Daten. -->
+            <div class="fighter-profile">
+              <!-- Avatar: zeigt Bild (falls lizenziert) oder Initialen (fallback). -->
+              <div class="fighter-avatar">
+                <img
+                  *ngIf="getFighterImageUrl(fight.fighters[0].name, fight.fighters[0].imageUrl) as imageUrl"
+                  [src]="imageUrl"
+                  [alt]="fight.fighters[0].name">
+                <!-- Initialen-Fallback wenn kein Bild vorhanden. -->
+                <span *ngIf="!getFighterImageUrl(fight.fighters[0].name, fight.fighters[0].imageUrl)">
+                  {{ getFighterInitials(fight.fighters[0].name) }}
+                </span>
+              </div>
+
+              <strong>
+                {{ fight.fighters[0].name }}
+                <span
+                  *ngIf="getFightResultBadge(fight, fight.fighters[0]) as resultBadge"
+                  class="result-badge"
+                  [ngClass]="getFightResultClass(resultBadge)"
+                  [attr.aria-label]="getFightResultLabel(fight, fight.fighters[0])"
+                  [attr.title]="getFightResultLabel(fight, fight.fighters[0])">
+                  {{ resultBadge }}
+                </span>
+              </strong>
+
+              <!-- Statistiken: Alter, Größe, Gewicht (falls vorhanden). -->
+              <div class="fighter-facts" *ngIf="hasFighterFacts(fight.fighters[0]); else noFactsLeft">
+                <span *ngIf="getFighterAge(fight.fighters[0]) as age">Alter {{ age }}</span>
+                <span *ngIf="fight.fighters[0].heightCm">Größe {{ fight.fighters[0].heightCm }} cm</span>
+                <span *ngIf="fight.fighters[0].weightKg">Gewicht {{ fight.fighters[0].weightKg }} kg</span>
+              </div>
+
+              <ng-template #noFactsLeft>
+                <span class="fighter-data-note">Daten offen</span>
+              </ng-template>
+
+              <!-- Hinweis wenn Foto fehlt wegen Lizenzen. -->
+              <span class="fighter-image-note" *ngIf="!getFighterImageUrl(fight.fighters[0].name, fight.fighters[0].imageUrl)">
+                Foto nur mit Lizenz
+              </span>
+            </div>
+
+            <!-- VS-Separator zwischen den zwei Kämpfern. -->
+            <div class="versus">vs</div>
+
+            <!-- Kämpfer 2: Avatar/Initials + Name + Daten. (identisch zu Kämpfer 1) -->
+            <div class="fighter-profile">
+              <!-- Avatar: zeigt Bild (falls lizenziert) oder Initialen (fallback). -->
+              <div class="fighter-avatar">
+                <img
+                  *ngIf="getFighterImageUrl(fight.fighters[1].name, fight.fighters[1].imageUrl) as imageUrl"
+                  [src]="imageUrl"
+                  [alt]="fight.fighters[1].name">
+                <!-- Initialen-Fallback wenn kein Bild vorhanden. -->
+                <span *ngIf="!getFighterImageUrl(fight.fighters[1].name, fight.fighters[1].imageUrl)">
+                  {{ getFighterInitials(fight.fighters[1].name) }}
+                </span>
+              </div>
+
+              <strong>
+                {{ fight.fighters[1].name }}
+                <span
+                  *ngIf="getFightResultBadge(fight, fight.fighters[1]) as resultBadge"
+                  class="result-badge"
+                  [ngClass]="getFightResultClass(resultBadge)"
+                  [attr.aria-label]="getFightResultLabel(fight, fight.fighters[1])"
+                  [attr.title]="getFightResultLabel(fight, fight.fighters[1])">
+                  {{ resultBadge }}
+                </span>
+              </strong>
+
+              <!-- Statistiken: Alter, Größe, Gewicht (falls vorhanden). -->
+              <div class="fighter-facts" *ngIf="hasFighterFacts(fight.fighters[1]); else noFactsRight">
+                <span *ngIf="getFighterAge(fight.fighters[1]) as age">Alter {{ age }}</span>
+                <span *ngIf="fight.fighters[1].heightCm">Größe {{ fight.fighters[1].heightCm }} cm</span>
+                <span *ngIf="fight.fighters[1].weightKg">Gewicht {{ fight.fighters[1].weightKg }} kg</span>
+              </div>
+
+              <ng-template #noFactsRight>
+                <span class="fighter-data-note">Daten offen</span>
+              </ng-template>
+
+              <!-- Hinweis wenn Foto fehlt wegen Lizenzen. -->
+              <span class="fighter-image-note" *ngIf="!getFighterImageUrl(fight.fighters[1].name, fight.fighters[1].imageUrl)">
+                Foto nur mit Lizenz
+              </span>
+            </div>
+          </div>
+
+          <div class="fight-source">
+            <p>{{ fight.sourceNote }}</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <div *ngIf="fightCards.length === 0" class="no-news">
+      <p>Keine Kämpfe für diesen Filter gefunden.</p>
+    </div>
+  </section>
+</div>

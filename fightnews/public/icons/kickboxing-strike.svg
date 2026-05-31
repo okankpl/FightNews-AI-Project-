@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Kickboxing Strike Symbol">
+  <path d="M23 14c5-5 13-5 18 0 4 4 5 10 2 15" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+  <path d="M28 29l12 7 12 12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M27 29l-8 17H8" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M33 19l-9 10M43 36l10-8" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+  <path d="M50 24l6-3M51 31h7M47 18l4-6" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".85"/>
+</svg>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Boxing Ring Symbol">
+  <path d="M11 18h42v28H11V18Z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M11 27h42M11 37h42" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+  <path d="M11 14v38M53 14v38M20 18v28M44 18v28" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+  <path d="M24 49h16" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+</svg>

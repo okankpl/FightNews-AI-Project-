@@ -1,0 +1,186 @@
+/* Hauptcontainer: begrenzt die Breite und zentriert die Detailseite. */
+.detail-container {
+  width: min(920px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 34px 0 56px;
+}
+
+/* Kopfbereich mit Zurück-Button und Titel. */
+.detail-header {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+/* Gemeinsames Button-/Link-Styling für Zurück und Quelle. */
+.back-btn,
+.external-link {
+  width: fit-content;
+  border: 1px solid #cfc3b6;
+  border-radius: 4px;
+  background: #fffaf2;
+  color: #171513;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  padding: 8px 12px;
+  text-decoration: none;
+}
+
+/* Kleine Zeile über dem Titel: Kategorie und Lesezeit. */
+.eyebrow {
+  margin: 0 0 8px;
+  color: #b93d24;
+  font-size: 13px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+/* Große Artikelüberschrift. */
+.detail-title {
+  margin: 0;
+  color: #171513;
+  font-size: 38px;
+  line-height: 1.1;
+}
+
+/* Bildbereich: hält das Artikelbild in einem festen Format. */
+.detail-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #27221d;
+  aspect-ratio: 16 / 8;
+}
+
+/* Das Bild füllt den Hero-Bereich. */
+.detail-hero img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+/* Badge im Hero-Bild für UFC/Oktagon/Boxen/Glory. */
+.category-badge {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  border-radius: 4px;
+  padding: 6px 9px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Kategorie-Farben für die Badge. */
+.category-ufc { background: #b93d24; }
+.category-oktagon { background: #2f5f66; }
+.category-boxen { background: #77353f; }
+.category-glory { background: #8d6428; }
+.category-default { background: #4b4640; }
+
+/* Artikeltext: Grid mit gleichmäßigen Abständen zwischen den Inhaltsblöcken. */
+.detail-content {
+  display: grid;
+  gap: 18px;
+  margin-top: 22px;
+  color: #3d3832;
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+/* Flexible Zeilen für Metadaten und Statistikboxen. */
+.meta-info,
+.stats-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+
+/* Dezente Meta-Infos wie Quelle, Datum und Ort. */
+.meta-info {
+  color: #756f68;
+  font-size: 13px;
+}
+
+/* Fett gedruckter Einstiegstext unter den Fighter-Labels. */
+.detail-description {
+  margin: 0;
+  color: #171513;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+/* Fighter-Labels können umbrechen, wenn es mehrere Namen gibt. */
+.fighter-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Einzelnes Fighter-Label. */
+.fighter-list span {
+  border: 1px solid #d8c3aa;
+  border-radius: 4px;
+  color: #3d3832;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 5px 8px;
+}
+
+/* Normale Absätze im Artikel ohne Browser-Standard-Margins. */
+.detail-content p {
+  margin: 0;
+}
+
+/* Einzelne Statistikbox mit Akzentlinie oben. */
+.stat {
+  min-width: 120px;
+  border-top: 2px solid #d8c3aa;
+  padding-top: 8px;
+}
+
+/* Statistik-Label, z.B. "Klasse". */
+.stat span {
+  display: block;
+  color: #756f68;
+  font-size: 12px;
+}
+
+/* Statistik-Wert, z.B. "Heavy". */
+.stat strong {
+  display: block;
+  color: #171513;
+}
+
+/* Highlight-Liste mit den wichtigsten Punkten. */
+.highlights {
+  margin: 0;
+  padding-left: 20px;
+}
+
+/* Kleiner Bildnachweis unter dem Artikel. */
+.image-credit {
+  color: #756f68;
+  font-size: 12px;
+}
+
+/* Ladezustand, bevor die News aus dem Service kommt. */
+.loading {
+  padding: 48px;
+  text-align: center;
+  color: #625c55;
+}
+
+/* Mobile Anpassungen für schmalere Displays. */
+@media (max-width: 640px) {
+  .detail-title {
+    font-size: 30px;
+  }
+
+  .detail-hero {
+    aspect-ratio: 4 / 3;
+  }
+}

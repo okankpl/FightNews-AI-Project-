@@ -1,0 +1,61 @@
+﻿<!-- KÄMPFERLISTE - TEMPLATE -->
+
+<div class="fighter-list-container">
+  <!-- Header-Bereich -->
+  <div class="header">
+    <h1>Kämpfer-Datenbank</h1>
+    <p class="subtitle">Suche nach deinem Lieblings-Kämpfer und sehe seine Details sowie bevorstehenden Kämpfe</p>
+  </div>
+
+  <!-- Suchfeld -->
+  <div class="search-box">
+    <!-- [(ngModel)] verbindet Input und searchTerm in beide Richtungen. -->
+    <!-- (input) ruft bei jedem Tippen die Live-Suche auf. -->
+    <input
+      type="text"
+      [(ngModel)]="searchTerm"
+      (input)="onSearchChange()"
+      placeholder="Gib einen Kämpfernamen ein (z.B. 'Song', 'Figueiredo')..."
+      class="search-input"
+      autocomplete="off"
+    />
+
+    <!-- *ngIf zeigt den Button nur, wenn wirklich Text im Suchfeld steht. -->
+    <button
+      *ngIf="searchTerm.length > 0"
+      (click)="clearSearch()"
+      class="clear-button"
+      title="Suche löschen"
+    >
+      ✕
+    </button>
+  </div>
+
+  <!-- Loading-Indicator -->
+  <!-- *ngIf rendert diesen Block nur während isLoading true ist. -->
+  <div *ngIf="isLoading" class="loading">
+    <p>Lade Kämpfer...</p>
+  </div>
+
+  <!-- Liste der Kämpfer -->
+  <!-- Der Block erscheint nur, wenn geladen wurde und Ergebnisse existieren. -->
+  <div *ngIf="!isLoading && filteredFighters.length > 0" class="fighters-grid">
+    <!-- *ngFor erstellt pro gefundenem Kämpfer eine klickbare Karte. -->
+    <!-- [routerLink] baut die URL /fighter/<Name> und Angular navigiert ohne Neuladen. -->
+    <a
+      *ngFor="let fighter of filteredFighters; let i = index"
+      [routerLink]="['/fighter', fighter]"
+      class="fighter-card"
+    >
+      <div class="fighter-name">{{ fighter }}</div>
+      <div class="fighter-action">Klick für Details →</div>
+    </a>
+  </div>
+
+  <!-- Keine Ergebnisse -->
+  <!-- Dieser Hinweis erscheint nur, wenn die Suche keine Treffer liefert. -->
+  <div *ngIf="!isLoading && filteredFighters.length === 0" class="no-results">
+    <p>🥊 Keine Kämpfer gefunden für "{{ searchTerm }}"</p>
+    <p class="hint">Versuche einen anderen Namen zu suchen</p>
+  </div>
+</div>

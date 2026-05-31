@@ -1,0 +1,170 @@
+﻿<!-- KÄMPFER-DETAIL TEMPLATE -->
+
+<div class="fighter-detail-container">
+  <!-- Back-Button -->
+  <button (click)="goBack()" class="back-button">
+    ← Zurück zur Kämpferliste
+  </button>
+
+  <!-- Loading-Anzeige -->
+  <div *ngIf="isLoading" class="loading">
+    <p>⏳ Lade Kämpferdaten...</p>
+  </div>
+
+  <!-- Fehlermeldung -->
+  <div *ngIf="errorMessage" class="error">
+    <p>❌ {{ errorMessage }}</p>
+  </div>
+
+  <!-- Kämpfer-Details -->
+  <!-- Hauptinhalt erscheint nur, wenn Laden fertig ist, ein Fighter existiert und kein Fehler vorliegt. -->
+  <div *ngIf="!isLoading && fighter && !errorMessage" class="fighter-content">
+    <!-- HEADER: Name und Fotos -->
+    <div class="fighter-header">
+      <div class="fighter-image-container">
+        <!-- Platzhalterbild: zeigt den ersten Buchstaben, solange kein echtes Foto hinterlegt ist. -->
+        <div class="fighter-image-placeholder">
+          {{ fighter.name.charAt(0) }}
+        </div>
+        <h1 class="fighter-name">{{ fighter.name }}</h1>
+      </div>
+    </div>
+
+    <!-- PERSÖNLICHE DATEN -->
+    <div class="stats-section">
+      <h2>📊 Persönliche Daten</h2>
+      
+      <div class="stats-grid">
+        <!-- Alter -->
+        <div class="stat-item">
+          <div class="stat-label">Alter</div>
+          <div class="stat-value">
+            <!-- *ngIf verhindert, dass undefined als Alter angezeigt wird. -->
+            <span *ngIf="getAge() !== undefined">
+              {{ getAge() }} Jahre
+              <span class="stat-small">(geb. {{ fighter.birthDate }})</span>
+            </span>
+            <span *ngIf="getAge() === undefined">-</span>
+          </div>
+        </div>
+
+        <!-- Größe -->
+        <div class="stat-item">
+          <div class="stat-label">Größe</div>
+          <div class="stat-value">
+            <span *ngIf="fighter.heightCm">{{ fighter.heightCm }} cm</span>
+            <span *ngIf="!fighter.heightCm">-</span>
+          </div>
+        </div>
+
+        <!-- Gewicht -->
+        <div class="stat-item">
+          <div class="stat-label">Kampfgewicht</div>
+          <div class="stat-value">
+            <span *ngIf="fighter.weightKg">{{ fighter.weightKg }} kg</span>
+            <span *ngIf="!fighter.weightKg">-</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KÄMPFE -->
+    <div class="fights-section">
+      <h2>🥊 Kämpfe</h2>
+
+      <!-- Wenn es Fightcards gibt, zeige immer die komplette Card. -->
+      <div *ngIf="fightCards.length > 0" class="fights-list">
+        <div *ngFor="let card of fightCards" class="fight-card">
+          <!-- Fight-Header mit Datum und Event-Name -->
+          <div class="fight-header-info">
+            <div class="fight-date">{{ formatDate(card.date) }}</div>
+            <div class="fight-countdown">{{ getDaysUntilFight(card.date) }}</div>
+            <div class="fight-event">{{ card.eventName }}</div>
+            <div class="fight-bout-count">{{ card.bouts.length }} Kämpfe</div>
+          </div>
+
+          <div class="event-card-meta">
+            <span>{{ card.association }}</span>
+            <span>{{ card.location }}</span>
+            <span>{{ card.time }}</span>
+          </div>
+
+          <div class="event-bouts">
+            <div *ngFor="let fight of card.bouts" class="fight-bout-card">
+              <!-- Die beiden Kämpfer VS -->
+              <div class="fight-fighters">
+                <div class="fighter-info" [class.current-fighter]="isCurrentFighter(fight.fighters[0])">
+                  <div class="fighter-vs-name">
+                    {{ fight.fighters[0].name }}
+                    <span
+                      *ngIf="getFightResultBadge(fight, fight.fighters[0].name) as resultBadge"
+                      class="result-badge"
+                      [ngClass]="getFightResultClass(resultBadge)"
+                      [attr.aria-label]="getFightResultLabel(fight, fight.fighters[0].name)"
+                      [attr.title]="getFightResultLabel(fight, fight.fighters[0].name)">
+                      {{ resultBadge }}
+                    </span>
+                  </div>
+                  <div class="fighter-vs-meta">{{ fight.fighters[0].weightKg ? fight.fighters[0].weightKg + 'kg' : '-' }}</div>
+                </div>
+
+                <div class="vs-separator">VS</div>
+
+                <div class="fighter-info" [class.current-fighter]="isCurrentFighter(fight.fighters[1])">
+                  <div class="fighter-vs-name">
+                    {{ fight.fighters[1].name }}
+                    <span
+                      *ngIf="getFightResultBadge(fight, fight.fighters[1].name) as resultBadge"
+                      class="result-badge"
+                      [ngClass]="getFightResultClass(resultBadge)"
+                      [attr.aria-label]="getFightResultLabel(fight, fight.fighters[1].name)"
+                      [attr.title]="getFightResultLabel(fight, fight.fighters[1].name)">
+                      {{ resultBadge }}
+                    </span>
+                  </div>
+                  <div class="fighter-vs-meta">{{ fight.fighters[1].weightKg ? fight.fighters[1].weightKg + 'kg' : '-' }}</div>
+                </div>
+              </div>
+
+              <!-- Fight-Details -->
+              <div class="fight-details">
+                <!-- Gewichtsklasse -->
+                <div class="detail-item">
+                  <span class="detail-label">Gewichtsklasse:</span>
+                  <span class="detail-value">
+                    {{ fight.weightClass }}
+                    <ng-container *ngIf="fight.weightLimitKg"> (bis {{ fight.weightLimitKg }} kg)</ng-container>
+                  </span>
+                </div>
+
+                <!-- Status -->
+                <div class="detail-item">
+                  <span class="detail-label">Status:</span>
+                  <span class="detail-value status" [ngClass]="fight.status === 'Bestätigt' ? 'confirmed' : 'rumor'">
+                    {{ fight.status }}
+                  </span>
+                </div>
+
+                <div class="detail-item" *ngIf="getFightResultSummary(fight) as resultSummary">
+                  <span class="detail-label">Ergebnis:</span>
+                  <span class="detail-value">{{ resultSummary }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="fight-source-row">
+            <a [href]="card.sourceUrl" target="_blank" rel="noopener noreferrer">Quelle: {{ card.sourceName }}</a>
+            <span>Geprüft: {{ card.checkedAt }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Keine Kämpfe gefunden -->
+      <div *ngIf="fightCards.length === 0" class="no-fights">
+        <p>Derzeit keine Kämpfe gefunden 😔</p>
+        <p class="hint">Überprüfe bald wieder nach Aktualisierungen</p>
+      </div>
+    </div>
+  </div>
+</div>

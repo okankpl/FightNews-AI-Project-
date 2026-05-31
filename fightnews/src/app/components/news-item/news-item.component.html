@@ -1,0 +1,108 @@
+<!-- Dunkler Hintergrund hinter der großen Karte. Klick darauf schließt das Modal. -->
+<div
+  class="modal-backdrop"
+  [class.is-closing]="isClosing"
+  *ngIf="isExpanded"
+  (click)="closeExpanded($event)">
+</div>
+
+<!-- Dieselbe Karte dient im Grid als Preview und im geöffneten Zustand als Modal. -->
+<!-- is-expanded aktiviert die großen Modal-Styles aus styles.css. -->
+<!-- role und aria-modal werden nur gesetzt, wenn die Karte wirklich geöffnet ist. -->
+<article
+  class="news-card"
+  [class.is-expanded]="isExpanded"
+  [class.is-closing]="isClosing"
+  [attr.role]="isExpanded ? 'dialog' : null"
+  [attr.aria-modal]="isExpanded ? 'true' : null"
+  tabindex="0"
+  (click)="openExpanded($event)"
+  (keydown)="handleKeydown($event)">
+
+  <!-- Bildbereich: zeigt ein ruhiges Symbolbild statt eines riesigen Logos über dem Motiv. -->
+  <div class="news-image" [class.image-fallback]="hasImageError">
+    <!-- imageFit und imagePosition kommen aus den News-Daten. -->
+    <img
+      *ngIf="!hasImageError"
+      [src]="news.imageUrl"
+      [alt]="news.imageAlt"
+      [style.object-fit]="news.imageFit"
+      [style.object-position]="news.imagePosition"
+      loading="lazy"
+      (error)="onImageError()">
+
+    <!-- Kleine Kategorie-Markierung oben im Bild (Farbe und Icon). -->
+    <span class="category-badge" [class]="getCategoryClass()">
+      <!-- Icon ist kleiner (12x12) damit es proportional zur Badge passt. -->
+      <img [src]="getCategoryIconUrl()" alt="" aria-hidden="true" width="12" height="12">
+      {{ news.category }}
+    </span>
+
+    <!-- Schließen-Button erscheint nur in der großen Modal-Ansicht. -->
+    <button
+      *ngIf="isExpanded"
+      type="button"
+      class="close-card"
+      aria-label="Karte schließen"
+      (click)="closeExpanded($event)">
+      Schließen
+    </button>
+  </div>
+
+  <!-- Textbereich der Karte. -->
+  <div class="news-content">
+    <!-- Quelle und Lesezeit oben in der Karte. -->
+    <div class="meta-row">
+      <span class="source">{{ news.source }}</span>
+      <span>{{ news.readingTime }}</span>
+    </div>
+
+    <!-- Haupttitel und Kämpferlabels. -->
+    <h2 class="title">{{ news.title }}</h2>
+    <div class="fighter-list">
+      <span *ngFor="let fighter of news.fighters">{{ fighter }}</span>
+    </div>
+
+    <!-- Kurzer Teasertext, der auch in der kleinen Karte sichtbar ist. -->
+    <p class="description">{{ news.description }}</p>
+
+    <!-- Detailbereich: wird nur angezeigt, wenn die Karte groß geöffnet ist. -->
+    <div class="detail-panel" *ngIf="isExpanded">
+      <p class="detail-copy">{{ news.content }}</p>
+
+      <!-- Kleine Faktenboxen, z.B. Status, Gewichtsklasse oder Fokus. -->
+      <div class="stats-grid">
+        <div class="stat" *ngFor="let stat of news.stats">
+          <span>{{ stat.label }}</span>
+          <strong>{{ stat.value }}</strong>
+        </div>
+      </div>
+
+      <!-- Stichpunkte für schnelle Übersicht. -->
+      <ul class="highlights">
+        <li *ngFor="let highlight of news.highlights">{{ highlight }}</li>
+      </ul>
+
+      <!-- Bildcredit ist wichtig, vor allem bei Wikimedia/Creative-Commons-Bildern. -->
+      <span class="credit">Bild: {{ news.imageCredit }}</span>
+    </div>
+
+    <!-- Fußzeile mit Datum, Details-Button und externem Quellenlink. -->
+    <div class="news-footer">
+      <span class="date">{{ news.publishedAt | date:'dd.MM.yyyy' }} &middot; {{ news.location }}</span>
+
+      <button type="button" class="details-toggle" (click)="toggleExpanded($event)">
+        {{ isExpanded ? 'Schließen' : 'Details' }}
+      </button>
+
+      <a
+        [href]="news.url"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="read-more"
+        (click)="onExternalLinkClick($event)">
+        Quelle
+      </a>
+    </div>
+  </div>
+</article>

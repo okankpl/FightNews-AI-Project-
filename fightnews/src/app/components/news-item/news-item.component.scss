@@ -1,0 +1,238 @@
+/* Host ist das Angular-Element <app-news-item>. */
+:host {
+  display: block;
+}
+
+/* Grundlayout der Karte im normalen Grid-Zustand. */
+.news-card {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid #e3d8c9;
+  border-radius: 8px;
+  background: #fffdf9;
+  box-shadow: 0 10px 26px rgba(33, 29, 25, 0.06);
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+/* Hover und Tastaturfokus geben sichtbares Feedback. */
+.news-card:hover:not(.is-expanded),
+.news-card:focus-visible {
+  border-color: #b93d24;
+  box-shadow: 0 14px 32px rgba(27, 24, 20, 0.13);
+  outline: none;
+  transform: translateY(-2px);
+}
+
+/* Fester Bildrahmen.
+   Das Motiv bleibt bewusst ruhig, damit kein großes Logo mehr über die Karte knallt. */
+.news-image {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  display: grid;
+  place-items: center;
+  background:
+    linear-gradient(135deg, rgba(23, 21, 19, 0.94), rgba(65, 57, 49, 0.92)),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px 22px);
+  overflow: hidden;
+}
+
+/* Kleiner Farbakzent unten links, lebendig aber nicht laut. */
+.news-image::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 44%;
+  height: 4px;
+  background: #b93d24;
+  pointer-events: none;
+}
+
+/* Das Symbolbild wird kleiner gerendert und bekommt Luft im Rahmen. */
+.news-image img {
+  display: block;
+  width: min(54%, 220px);
+  height: min(54%, 150px);
+  object-fit: contain;
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.28));
+  opacity: 0.9;
+}
+
+.category-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid rgba(255, 253, 249, 0.18);
+  border-radius: 999px;
+  padding: 6px 10px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+/* UFC: Rot und Schwarz. */
+.category-ufc {
+  background: linear-gradient(135deg, #b93d24 0%, #171513 100%);
+  box-shadow: 0 2px 8px rgba(185, 61, 36, 0.3);
+}
+
+/* Oktagon: Gelb und Schwarz. */
+.category-oktagon {
+  background: linear-gradient(135deg, #ffd700 0%, #171513 100%);
+  color: #171513; /* Gelb braucht dunklen Text. */
+  box-shadow: 0 2px 8px rgba(255, 215, 0, 0.3);
+}
+
+/* Boxen: Schwarz und Weiß. */
+.category-boxen {
+  background: linear-gradient(135deg, #171513 0%, #fffdf9 100%);
+  color: #171513; /* Heller Hintergrund braucht dunklen Text. */
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+/* Glory: Schwarz und Weiß. */
+.category-glory {
+  background: linear-gradient(135deg, #171513 0%, #fffdf9 100%);
+  color: #fffdf9;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.news-content {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  padding: 20px;
+}
+
+/* Kleine Meta-Zeilen oben und unten in der Karte. */
+.meta-row,
+.news-footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #756f68;
+  font-size: 12px;
+}
+
+/* Quelle stärker hervorheben als die übrigen Metadaten. */
+.source {
+  color: #b93d24;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* Hauptüberschrift der News. */
+.title {
+  margin: 0;
+  color: #171513;
+  font-size: 19px;
+  line-height: 1.22;
+}
+
+/* Liste der beteiligten Kämpfer. */
+.fighter-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.fighter-list span {
+  border: 1px solid #e1d0ba;
+  border-radius: 999px;
+  background: #fffaf2;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 8px;
+}
+
+/* Teasertext und langer Detailtext teilen sich denselben Grundstil. */
+.description,
+.detail-copy {
+  margin: 0;
+  color: #514b45;
+  font-size: 14.5px;
+  line-height: 1.65;
+}
+
+/* Detailbereich erscheint erst im geöffneten Modal. */
+.detail-panel { display: grid; gap: 14px; }
+
+/* Kleine Faktenboxen wie Status, Fokus oder Gewichtsklasse. */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+/* Einzelne Faktenbox. */
+.stat {
+  border-top: 2px solid #d8c3aa;
+  padding-top: 8px;
+}
+
+.stat span {
+  display: block;
+  font-size: 11px;
+}
+
+.stat strong {
+  display: block;
+  color: #171513;
+  font-size: 14px;
+}
+
+/* Stichpunkte im Detailbereich. */
+.highlights {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 14px;
+}
+
+/* Unterer Bereich mit Datum, Button und Quelle. */
+.news-footer {
+  margin-top: auto;
+  border-top: 1px solid #eee4d8;
+  padding-top: 12px;
+  flex-wrap: wrap;
+}
+
+.date {
+  margin-right: auto;
+}
+
+/* Buttons und Quellenlink optisch angleichen. */
+.details-toggle,
+.read-more {
+  border: 1px solid #cfc3b6;
+  border-radius: 6px;
+  background: #fffaf2;
+  color: #171513;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 7px 10px;
+  text-decoration: none;
+}
+
+.details-toggle:hover,
+.read-more:hover {
+  border-color: #b93d24;
+  color: #b93d24;
+}
+
+/* Auf kleinen Screens werden Faktenboxen untereinander gestapelt. */
+@media (max-width: 760px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+}

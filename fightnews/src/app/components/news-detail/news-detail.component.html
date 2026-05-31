@@ -1,0 +1,70 @@
+<!-- Detailseite wird erst angezeigt, wenn loading false ist und eine News gefunden wurde. -->
+<div class="detail-container" *ngIf="!loading && news">
+  <!-- Kopfbereich: Zurück-Button, Kategorie/Lesedauer und Titel. -->
+  <header class="detail-header">
+    <button class="back-btn" (click)="goBack()">Zurück</button>
+    <div>
+      <p class="eyebrow">{{ news.category }} &middot; {{ news.readingTime }}</p>
+      <h1 class="detail-title">{{ news.title }}</h1>
+    </div>
+  </header>
+
+  <!-- Großes Artikelbild mit dynamischem Ausschnitt aus den News-Daten. -->
+  <div class="detail-hero">
+    <img
+      [src]="news.imageUrl"
+      [alt]="news.imageAlt"
+      [style.object-fit]="news.imageFit"
+      [style.object-position]="news.imagePosition">
+    <!-- Kategorie-Badge erhält ihre Farbe über getCategoryClass(). -->
+    <span class="category-badge" [class]="getCategoryClass()">
+      {{ news.category }}
+    </span>
+  </div>
+
+  <!-- Artikelinhalt: Meta-Infos, beteiligte Fighter, Text, Statistiken und Quelle. -->
+  <article class="detail-content">
+    <!-- Meta-Zeile mit Quelle, Datum, Ort und optionalem Autor. -->
+    <div class="meta-info">
+      <span>{{ news.source }}</span>
+      <span>{{ news.publishedAt | date:'dd.MM.yyyy' }}</span>
+      <span>{{ news.location }}</span>
+      <span *ngIf="news.author">{{ news.author }}</span>
+    </div>
+
+    <!-- Fighter-Chips: *ngFor erstellt für jeden Namen ein Label. -->
+    <div class="fighter-list">
+      <span *ngFor="let fighter of news.fighters">{{ fighter }}</span>
+    </div>
+
+    <!-- Teaser und voller Artikeltext. -->
+    <p class="detail-description">{{ news.description }}</p>
+    <p>{{ news.content }}</p>
+
+    <!-- Kleine Faktenboxen aus news.stats. -->
+    <div class="stats-grid">
+      <div class="stat" *ngFor="let stat of news.stats">
+        <span>{{ stat.label }}</span>
+        <strong>{{ stat.value }}</strong>
+      </div>
+    </div>
+
+    <!-- Highlights als Liste: *ngFor erzeugt einen Listeneintrag pro Punkt. -->
+    <ul class="highlights">
+      <li *ngFor="let highlight of news.highlights">{{ highlight }}</li>
+    </ul>
+
+    <!-- Bildcredit zeigt, woher das Bild bzw. die Grafik stammt. -->
+    <p class="image-credit">Bild: {{ news.imageCredit }}</p>
+
+    <!-- Externer Quellenlink öffnet in neuem Tab. -->
+    <a [href]="news.url" target="_blank" rel="noopener noreferrer" class="external-link">
+      Originalquelle öffnen
+    </a>
+  </article>
+</div>
+
+<!-- Einfacher Ladezustand, solange der Service noch Daten liefert. -->
+<div class="loading" *ngIf="loading">
+  <p>Lädt...</p>
+</div>
